@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CajaOnline · Estamos online en 24 hs</title>
+<meta name="description" content="CajaOnline — Gestión de múltiples cajas para negocios. Grupo Cigliutti Guerini. Solución práctica y confiable.">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:title" content="CajaOnline · Estamos online en">
+<meta property="og:description" content="Gestión de múltiples cajas para negocios. Solución práctica y confiable.">
+<meta property="og:url" content="https://www.cajaonline.com">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B0B0B; --muted:#5B616B; --soft:#8A9099;
+    --blue:#1467A8; --blue-soft:#EAF2F9;
+    --bg:#FFFFFF; --surface:#F8F9FA; --line:#E5E7EB;
+    --radius:24px;
+    --shadow:0 1px 2px rgba(11,11,11,.04), 0 8px 24px rgba(11,11,11,.04);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,.display{font-family:Montserrat,Inter,system-ui,sans-serif}
+  a{color:inherit}
+  .wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:Montserrat,sans-serif;font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);background:var(--blue-soft);border-radius:999px;padding:8px 16px}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 4px rgba(20,103,168,.15)}
+
+  /* Header */
+  header{border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0;gap:16px}
+  .brand{display:flex;align-items:center;gap:14px;text-decoration:none}
+  .brand img{height:30px;width:auto;display:block}
+  .brand .sep{width:1px;height:26px;background:var(--line)}
+  .brand .product{font-family:Montserrat,sans-serif;font-weight:700;font-size:17px;letter-spacing:-.01em}
+  .brand .product span{color:var(--blue)}
+  .pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:500;color:var(--muted);background:var(--surface);white-space:nowrap}
+  .pill .live{width:7px;height:7px;border-radius:50%;background:#22A06B}
+
+  /* Hero */
+  .hero{padding:84px 0 64px;text-align:center}
+  .hero h1{margin:26px 0 0;font-weight:700;font-size:clamp(36px,6.2vw,68px);letter-spacing:-.03em;line-height:1.05}
+  .count{display:flex;justify-content:center;align-items:flex-start;gap:clamp(8px,1.6vw,18px);margin:36px auto 0}
+  .unit{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .num{min-width:clamp(84px,14vw,150px);padding:clamp(14px,2.4vw,26px) 10px;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow);font-family:Montserrat,sans-serif;font-weight:700;font-size:clamp(38px,7vw,72px);letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
+  .lbl{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);font-weight:600}
+  .colon{font-family:Montserrat,sans-serif;font-weight:600;font-size:clamp(30px,5vw,56px);color:#C9CDD3;line-height:1;padding-top:clamp(16px,2.6vw,30px)}
+  .target{margin:18px 0 0;font-size:14px;color:var(--soft)}
+  .sub{margin:28px auto 0;max-width:620px;font-size:clamp(17px,2vw,20px);color:var(--muted)}
+  .cta{margin-top:34px;display:inline-flex;align-items:center;gap:12px;border-radius:999px;border:1px solid var(--line);background:#fff;padding:14px 24px;font-family:Montserrat,sans-serif;font-weight:600;font-size:15px;color:var(--ink);box-shadow:var(--shadow);cursor:not-allowed;opacity:.95}
+  .cta svg{width:20px;height:20px}
+  .cta .soon{font-family:Inter,sans-serif;font-weight:600;font-size:12px;color:var(--blue);background:var(--blue-soft);border-radius:999px;padding:4px 10px;letter-spacing:.02em}
+  .signature{margin:40px 0 0;font-size:15px;color:var(--muted)}
+  .signature em{font-style:normal;font-family:Montserrat,sans-serif;font-weight:600;color:var(--ink)}
+  .done{display:none;margin:30px auto 0;font-family:Montserrat,sans-serif;font-weight:700;font-size:clamp(22px,3vw,30px);color:var(--blue)}
+  .is-done .count,.is-done .target{display:none}
+  .is-done .done{display:block}
+
+  /* Sections */
+  section.block{padding:40px 0}
+  .sec-head{text-align:center;margin-bottom:32px}
+  .sec-head h2{margin:14px 0 0;font-size:clamp(26px,3.4vw,36px);letter-spacing:-.02em;font-weight:700}
+  .sec-head p{margin:10px auto 0;color:var(--muted);max-width:560px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .card{border:1px solid var(--line);border-radius:var(--radius);background:#fff;padding:30px;box-shadow:var(--shadow)}
+  .ico{width:46px;height:46px;border-radius:14px;background:var(--blue-soft);display:flex;align-items:center;justify-content:center;color:var(--blue)}
+  .ico svg{width:24px;height:24px}
+  .card h3{margin:20px 0 8px;font-size:19px;font-weight:700;letter-spacing:-.01em}
+  .card p{margin:0;color:var(--muted);font-size:15.5px}
+
+  /* Security */
+  .security{margin-top:32px;border:1px solid var(--line);border-radius:32px;background:var(--surface);padding:clamp(28px,5vw,56px)}
+  .sec-top{display:grid;grid-template-columns:auto 1fr;gap:32px;align-items:center;padding-bottom:36px;border-bottom:1px solid var(--line)}
+  .seal{width:132px;height:132px;flex:none}
+  .sec-top h2{margin:12px 0 8px;font-size:clamp(24px,3vw,32px);letter-spacing:-.02em}
+  .sec-top p{margin:0;color:var(--muted);max-width:620px}
+  .steps{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
+  .step{position:relative;background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px 22px}
+  .step .n{width:36px;height:36px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-family:Montserrat,sans-serif;font-weight:700;font-size:15px}
+  .step h3{margin:16px 0 6px;font-size:16.5px;font-weight:700}
+  .step p{margin:0;color:var(--muted);font-size:14.5px}
+  .step:not(:last-child)::after{content:"";position:absolute;right:-13px;top:40px;width:10px;height:10px;border-top:2px solid #C9CDD3;border-right:2px solid #C9CDD3;transform:rotate(45deg);z-index:1}
+
+  /* Footer */
+  footer{margin-top:56px;border-top:1px solid var(--line);padding:36px 0 44px}
+  .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px}
+  .foot img{height:24px;width:auto;display:block;opacity:.9}
+  .foot .meta{display:flex;flex-wrap:wrap;gap:10px 18px;color:var(--muted);font-size:14px}
+  .foot .meta span+span::before{content:"·";margin-right:18px;color:#C9CDD3}
+  .copy{width:100%;color:var(--soft);font-size:13px;margin-top:6px}
+
+  @media (max-width:900px){
+    .grid3{grid-template-columns:1fr}
+    .steps{grid-template-columns:repeat(2,1fr)}
+    .step:not(:last-child)::after{display:none}
+  }
+  @media (max-width:480px){
+    .nav{gap:10px}
+    .brand{gap:9px}
+    .brand img{height:20px}
+    .brand .product{font-size:14px}
+    .brand .sep{height:18px}
+    .pill{padding:5px 9px;font-size:11px}
+  }
+  @media (max-width:600px){
+    .wrap{width:calc(100% - 32px)}
+    .hero{padding:56px 0 44px}
+    .brand img{height:24px}
+    .brand .product{font-size:15px}
+    .brand .sep{height:20px}
+    .pill{padding:6px 11px;font-size:12px}
+    .steps{grid-template-columns:1fr}
+    .sec-top{grid-template-columns:1fr;justify-items:center;text-align:center}
+    .cta{flex-wrap:wrap;justify-content:center}
+    .foot{justify-content:center;text-align:center}
+    .foot .meta{justify-content:center}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#" aria-label="CajaOnline — Grupo Cigliutti Guerini">
+      <img src="logo-cigliutti-guerini-negro.png" alt="Cigliutti Guerini" width="600" height="102">
+      <span class="sep" aria-hidden="true"></span>
+      <span class="product">Caja<span>Online</span></span>
+    </a>
+    <span class="pill"><span class="live" aria-hidden="true"></span>cajaonline.com</span>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero" id="hero">
+    <span class="eyebrow"><span class="dot" aria-hidden="true"></span>Una cosa a la vez</span>
+    <h1>Estamos online en</h1>
+
+    <div class="count" role="timer" aria-live="off" aria-label="Cuenta regresiva">
+      <div class="unit"><div class="num" id="hh">24</div><div class="lbl">Horas</div></div>
+      <div class="colon" aria-hidden="true">:</div>
+      <div class="unit"><div class="num" id="mm">00</div><div class="lbl">Minutos</div></div>
+      <div class="colon" aria-hidden="true">:</div>
+      <div class="unit"><div class="num" id="ss">00</div><div class="lbl">Segundos</div></div>
+    </div>
+    <p class="target" id="target"></p>
+    <p class="done">¡Ya estamos online!</p>
+
+    <p class="sub">Gestión de múltiples cajas para negocios. Solución práctica y confiable.</p>
+
+    <div>
+      <button class="cta" type="button" disabled aria-disabled="true" title="Disponible muy pronto">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.4 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.7 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.3 0 11.6-2.1 15.5-5.7l-7.7-6c-2.1 1.4-4.8 2.3-7.8 2.3-6.3 0-11.6-3.9-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+        Acceso con Google
+        <span class="soon">Muy pronto</span>
+      </button>
+    </div>
+
+    <p class="signature"><em>“Fabricantes de momentos felices”</em> — Grupo Cigliutti Guerini</p>
+  </div>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Qué hace CajaOnline</span>
+        <h2>Cajas chicas claras, ordenadas y trazables</h2>
+      </div>
+      <div class="grid3">
+        <article class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="2"/><rect x="14" y="4" width="7" height="7" rx="2"/><rect x="3" y="13" width="7" height="7" rx="2"/><rect x="14" y="13" width="7" height="7" rx="2"/></svg></div>
+          <h3>Gestión de múltiples cajas para negocios</h3>
+          <p>Administrá cada sucursal o área por separado con saldos, responsables y reglas claras.</p>
+        </article>
+        <article class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/><path d="M9.5 8.5l1.8 1.8 3.4-3.4"/></svg></div>
+          <h3>Solución práctica y confiable</h3>
+          <p>Diseñada para el ritmo diario del mostrador: carga rápida desde el celular, con o sin foto de comprobante.</p>
+        </article>
+        <article class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.1 8.2-7.5 9.5-4.4-1.3-7.5-4.9-7.5-9.5V6L12 3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></div>
+          <h3>Grupo Cigliutti Guerini</h3>
+          <p>Respaldo operativo y estándares de control pensados para empresas que cuidan cada peso.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="security">
+        <div class="sec-top">
+          <svg class="seal" viewBox="0 0 160 160" role="img" aria-label="Sello de estándares de seguridad y trazabilidad, prácticas ISO">
+            <defs>
+              <path id="arcTop" d="M80,80 m-60,0 a60,60 0 1,1 120,0"/>
+              <path id="arcBot" d="M80,80 m-58,0 a58,58 0 1,0 116,0"/>
+            </defs>
+            <circle cx="80" cy="80" r="76" fill="#fff" stroke="#1467A8" stroke-width="1.5"/>
+            <circle cx="80" cy="80" r="70" fill="none" stroke="#1467A8" stroke-width=".8" stroke-dasharray="2 3"/>
+            <circle cx="80" cy="80" r="46" fill="#EAF2F9"/>
+            <text font-family="Montserrat, sans-serif" font-size="10.5" font-weight="700" letter-spacing="2.2" fill="#1467A8"><textPath href="#arcTop" startOffset="50%" text-anchor="middle">SEGURIDAD · TRAZABILIDAD</textPath></text>
+            <text font-family="Montserrat, sans-serif" font-size="10" font-weight="600" letter-spacing="2.4" fill="#1467A8"><textPath href="#arcBot" startOffset="50%" text-anchor="middle">PRÁCTICAS ISO</textPath></text>
+            <path d="M80 52l17 6.5v12c0 10.4-7 18.6-17 21.5-10-2.9-17-11.1-17-21.5v-12L80 52z" fill="#1467A8"/>
+            <path d="M72.5 72.5l5.2 5.2 10-10" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="80" y="106" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="#0B0B0B">AUDITORÍA</text>
+          </svg>
+          <div>
+            <span class="eyebrow">Estándares de seguridad y auditoría</span>
+            <h2>Cada movimiento queda verificado y registrado</h2>
+            <p>Controles de trazabilidad alineados a buenas prácticas de gestión de calidad (ISO): todo ingreso, egreso, edición y cierre deja rastro, con autor, fecha y hora.</p>
+          </div>
+        </div>
+
+        <div class="sec-head" style="margin:36px 0 0;text-align:left">
+          <h2 style="font-size:clamp(20px,2.4vw,26px)">Paso a paso de verificación y certificación</h2>
+        </div>
+        <ol class="steps">
+          <li class="step"><div class="n">1</div><h3>Registro con respaldo</h3><p>Cada ingreso y egreso queda asociado a su usuario, fecha, hora y comprobante fotográfico o confirmación autorizada.</p></li>
+          <li class="step"><div class="n">2</div><h3>Validación y alertas automáticas</h3><p>Control automático de duplicados, diferencias con la lectura del comprobante y movimientos sin respaldo.</p></li>
+          <li class="step"><div class="n">3</div><h3>Historial inmutable</h3><p>Toda alta, edición o anulación queda registrada con sello de tiempo y autor, sin posibilidad de borrado.</p></li>
+          <li class="step"><div class="n">4</div><h3>Cierre ciego y reporte diario</h3><p>Arqueo físico sin ver el saldo del sistema, bloqueo del día y resumen automático para la dirección.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <img src="logo-cigliutti-guerini-negro.png" alt="Cigliutti Guerini" width="600" height="102">
+    <div class="meta">
+      <span>Grupo Cigliutti Guerini</span>
+      <span>“Una cosa a la vez”</span>
+      <span>“Fabricantes de momentos felices”</span>
+      <span>www.cajaonline.com</span>
+    </div>
+    <div class="copy">© 2026 Grupo Cigliutti Guerini · CajaOnline</div>
+  </div>
+</footer>
+
+<script>
+  // Fixed launch moment: 18 Dec 2026, 23:15 (Argentina, UTC-3). Refreshing never resets it.
+  var TARGET = Date.UTC(2026, 11, 19, 2, 15, 0);
+  var hero = document.getElementById('hero');
+  var pad = function(n){ return String(n).padStart(2, '0'); };
+  function tick(){
+    var diff = TARGET - Date.now();
+    if (diff <= 0) {
+      hero.classList.add('is-done');
+      document.getElementById('hh').textContent = '00';
+      document.getElementById('mm').textContent = '00';
+      document.getElementById('ss').textContent = '00';
+      return;
+    }
+    var s = Math.floor(diff / 1000);
+    document.getElementById('hh').textContent = pad(Math.floor(s / 3600));
+    document.getElementById('mm').textContent = pad(Math.floor(s / 60) % 60);
+    document.getElementById('ss').textContent = pad(s % 60);
+  }
+  try {
+    var f = new Intl.DateTimeFormat('es-AR', { weekday:'long', day:'numeric', month:'long', hour:'2-digit', minute:'2-digit', hour12:false, timeZone:'America/Argentina/Buenos_Aires' });
+    document.getElementById('target').textContent = 'Lanzamiento: ' + f.format(new Date(TARGET)) + ' hs (Argentina)';
+  } catch (e) {}
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>
