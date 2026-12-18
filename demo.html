@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caja Online · Demo interactiva</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B0B0B; --muted:#5B616B; --soft:#8A9099;
+    --blue:#1467A8; --sky:#0EA5E9; --deep:#0284C7; --blue-soft:#EAF4FC;
+    --bg:#F6F9FC; --surface:#FFFFFF; --line:#E5E7EB;
+    --red:#C62828; --red-bg:#FDECEC; --orange:#C26A00; --orange-bg:#FFF3E0; --green:#1E7F4F; --green-bg:#E8F6EE;
+    --shadow:0 1px 2px rgba(11,11,11,.04), 0 10px 30px rgba(2,132,199,.06);
+    --grad:linear-gradient(135deg,#0EA5E9 0%,#1467A8 55%,#0284C7 100%);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,h4{font-family:Montserrat,Inter,sans-serif;margin:0}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  a{color:inherit}
+
+  /* Top bar */
+  .top{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.86);backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid var(--line)}
+  .top-in{width:min(1280px,100% - 32px);margin:auto;display:flex;align-items:center;gap:16px;min-height:70px;flex-wrap:wrap;padding:10px 0}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+  .brand .mark{width:38px;height:38px;border-radius:11px;background:var(--grad);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(14,165,233,.28)}
+  .brand .mark svg{width:21px;height:21px}
+  .brand .txt{display:flex;flex-direction:column;line-height:1.1}
+  .brand .name{font-family:Montserrat,sans-serif;font-weight:800;font-size:18px;letter-spacing:-.02em}
+  .brand .name span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand .sub img{height:10px;width:auto;opacity:.75;display:block;margin-top:5px}
+  .demo-badge{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);background:var(--blue-soft);border:1px solid rgba(14,165,233,.2);border-radius:999px;padding:4px 10px}
+  .spacer{flex:1}
+  .seg{display:inline-flex;background:#EEF3F8;border:1px solid var(--line);border-radius:999px;padding:4px;gap:2px}
+  .seg button{border:0;background:transparent;border-radius:999px;padding:8px 14px;font-weight:600;font-size:13.5px;color:var(--muted);display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(11,11,11,.08),0 4px 12px rgba(2,132,199,.10)}
+  .seg button .live-dot{width:7px;height:7px;border-radius:50%;background:#E53935;box-shadow:0 0 0 3px rgba(229,57,53,.18);animation:pulse 1.4s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .select{appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235B616B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;border-radius:999px;padding:9px 36px 9px 14px;font-weight:600;font-size:13.5px;max-width:100%}
+  .back{font-size:13.5px;color:var(--muted);text-decoration:none;white-space:nowrap}
+
+  main{width:min(1280px,100% - 32px);margin:22px auto 60px}
+  .notice{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted);background:#fff;border:1px dashed #CFE3F2;border-radius:14px;padding:10px 14px;margin-bottom:18px}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+  .page-head h1{font-size:26px;letter-spacing:-.02em}
+  .page-head p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+  .tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow:auto}
+  .tabs button{border:0;background:transparent;padding:10px 14px;font-weight:600;font-size:14px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+  .tabs button.on{color:var(--blue);border-bottom-color:var(--sky)}
+  .tabs .cnt{font-size:11px;background:var(--orange-bg);color:var(--orange);border-radius:999px;padding:1px 7px;margin-left:6px}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+  .pad{padding:20px}
+  .grid{display:grid;gap:16px}
+  .kpis{grid-template-columns:repeat(3,1fr)}
+  .kpi{padding:20px;position:relative;overflow:hidden}
+  .kpi small{color:var(--soft);font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+  .kpi .v{font-family:Montserrat,sans-serif;font-weight:700;font-size:28px;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
+  .kpi .m{color:var(--muted);font-size:13px;margin-top:4px}
+  .kpi.total{background:var(--grad);color:#fff;border-color:transparent}
+  .kpi.total small,.kpi.total .m{color:rgba(255,255,255,.82)}
+  .kpi.click{cursor:pointer;transition:transform .15s,border-color .15s}
+  .kpi.click:hover{transform:translateY(-2px);border-color:#B9DDF3}
+  .kpi .go{position:absolute;right:18px;top:18px;color:var(--sky)}
+
+  .boxes{grid-template-columns:repeat(2,1fr)}
+  .box{padding:22px;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+  .box:hover{transform:translateY(-2px);border-color:#B9DDF3;box-shadow:0 16px 36px rgba(2,132,199,.10)}
+  .box .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .box h3{font-size:18px}
+  .box .sub{color:var(--muted);font-size:13.5px}
+  .box .v{font-family:Montserrat,sans-serif;font-weight:700;font-size:30px;letter-spacing:-.02em;margin:14px 0 4px;font-variant-numeric:tabular-nums}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .chip{font-size:11.5px;font-weight:600;border-radius:999px;padding:3px 9px;background:#F1F4F7;color:var(--muted)}
+  .chip.r{background:var(--red-bg);color:var(--red)} .chip.o{background:var(--orange-bg);color:var(--orange)} .chip.g{background:var(--green-bg);color:var(--green)} .chip.b{background:var(--blue-soft);color:var(--blue)}
+
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:600;background:#FAFCFE}
+  td{padding:12px 14px;border-bottom:1px solid #EEF1F4;vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr.mv{cursor:pointer}
+  tr.mv:hover td{background:#F7FBFE}
+  tr.edited td{background:#FFF7F7}
+  tr.edited td:first-child{box-shadow:inset 3px 0 0 var(--red)}
+  tr.dup td{background:#FFF9F0}
+  tr.dup td:first-child{box-shadow:inset 3px 0 0 #F0A23A}
+  tr.deleted td{opacity:.55;text-decoration:line-through}
+  .amt-in{color:var(--green);font-weight:600}.amt-out{color:var(--ink);font-weight:600}
+  .flags{display:flex;flex-wrap:wrap;gap:5px}
+  .nofoto{color:var(--red);font-weight:700;font-size:12.5px;white-space:nowrap}
+  .muted{color:var(--muted)} .small{font-size:12.5px}
+  .tablewrap{overflow-x:auto;border-radius:20px}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:999px;padding:9px 16px;font-weight:600;font-size:13.5px;border:1px solid var(--line);background:#fff}
+  .btn.primary{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(14,165,233,.25)}
+  .btn.ok{background:var(--green);color:#fff;border-color:transparent}
+  .btn.danger{color:var(--red);border-color:#F3C6C6}
+  .btn.sm{padding:6px 11px;font-size:12.5px}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+
+  .two{grid-template-columns:1.15fr .85fr;align-items:start}
+  label.f{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:12px 0 6px}
+  input.f,select.f,textarea.f{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;outline:none}
+  input.f:focus,select.f:focus,textarea.f:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(14,165,233,.15)}
+  .segtype{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .segtype button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px;font-weight:600}
+  .segtype button.on.in{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+  .segtype button.on.out{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+  .drop{border:1.5px dashed #B9D4E8;border-radius:16px;padding:16px;text-align:center;background:#F8FCFF;color:var(--muted);font-size:13.5px}
+  .ocr{margin-top:12px;border:1px solid #CFE3F2;background:linear-gradient(135deg,#F3FAFF,#fff);border-radius:14px;padding:12px 14px;font-size:13px}
+  .ocr .t{font-weight:700;color:var(--blue);display:flex;align-items:center;gap:6px;margin-bottom:6px}
+  .ocr dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0}
+  .ocr dt{color:var(--soft)} .ocr dd{margin:0;font-weight:500}
+  .bar{height:6px;border-radius:6px;background:#E3EEF7;overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;background:var(--grad);width:0;transition:width .3s}
+
+  .receipt{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-family:"Courier New",monospace;font-size:12px;line-height:1.45;box-shadow:0 6px 18px rgba(11,11,11,.06);max-width:280px;margin:auto;color:#222}
+  .receipt .c{text-align:center}
+  .receipt hr{border:0;border-top:1px dashed #999;margin:6px 0}
+  .receipt .tot{display:flex;justify-content:space-between;font-weight:700;font-size:13px}
+
+  /* Modal / drawer */
+  .overlay{position:fixed;inset:0;background:rgba(11,20,30,.38);z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
+  .overlay.on{display:flex}
+  .modal{background:#fff;border-radius:22px;max-width:760px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 30px 70px rgba(11,20,30,.25)}
+  .modal .mh{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
+  .modal .mb{padding:20px 22px;display:grid;grid-template-columns:280px 1fr;gap:22px}
+  .x{border:0;background:#F1F4F7;border-radius:50%;width:32px;height:32px;font-size:16px}
+
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-size:13.5px;opacity:0;transition:.25s;z-index:80;pointer-events:none}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* Users */
+  .urow{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:12px;align-items:center;padding:14px 18px;border-bottom:1px solid #EEF1F4}
+  .urow:last-child{border-bottom:0}
+  .urow .who b{display:block}
+  .urow .who span{color:var(--muted);font-size:12.5px}
+  .urow .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .avatar{width:34px;height:34px;border-radius:50%;background:var(--blue-soft);color:var(--blue);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;margin-right:10px;vertical-align:middle}
+
+  /* Cajero gate */
+  .gate{max-width:560px;margin:30px auto}
+  .pick{display:grid;gap:10px;margin-top:10px}
+  .pick button{display:flex;justify-content:space-between;align-items:center;text-align:left;border:1px solid var(--line);background:#fff;border-radius:16px;padding:16px 18px}
+  .pick button:hover{border-color:#B9DDF3;background:#F8FCFF}
+  .blind{background:#0B1220;color:#fff;border-radius:18px;padding:18px;margin-top:8px}
+  .blind input{background:#121B2C;border:1px solid #25324A;color:#fff}
+  .blind label.f{color:#9FB0C6}
+
+  /* Supervision */
+  .sup{grid-template-columns:1.55fr .75fr;align-items:start}
+  .supbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .toggle{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px 7px 8px;font-weight:600;font-size:13.5px}
+  .switch{width:38px;height:22px;border-radius:999px;background:#CBD5DF;position:relative;transition:.2s}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .toggle.on .switch{background:var(--sky)}
+  .toggle.on .switch::after{left:19px}
+  .src{font-size:12.5px;font-weight:600;border-radius:999px;padding:5px 11px}
+  .src.sim{background:var(--blue-soft);color:var(--blue)} .src.real{background:var(--green-bg);color:var(--green)} .src.idle{background:#F1F4F7;color:var(--muted)}
+  .mirror{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow)}
+  .mirror .chrome{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#F3F6F9;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+  .mirror .chrome i{width:9px;height:9px;border-radius:50%;background:#D6DCE2;display:inline-block}
+  .mirror .chrome .url{margin-left:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 12px;flex:1}
+  .stage{position:relative;padding:18px;background:var(--bg);min-height:520px}
+  .cursor{position:absolute;left:0;top:0;width:22px;height:22px;pointer-events:none;transition:transform .12s linear;z-index:5;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+  .cursor .tag{position:absolute;left:16px;top:16px;background:#E53935;color:#fff;font-size:10.5px;font-weight:700;border-radius:6px;padding:2px 6px;white-space:nowrap}
+  .ripple{position:absolute;width:26px;height:26px;border-radius:50%;border:2px solid #E53935;pointer-events:none;transform:translate(-50%,-50%);animation:rip .6s ease-out forwards;z-index:4}
+  @keyframes rip{to{transform:translate(-50%,-50%) scale(2.2);opacity:0}}
+  .mfield{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;min-height:42px;font-size:14px;position:relative}
+  .mfield.focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(14,165,233,.15)}
+  .mfield.focus::after{content:"";display:inline-block;width:1.5px;height:16px;background:var(--ink);margin-left:1px;vertical-align:-3px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .mfield .ph{color:#AEB5BD}
+  .screenpill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px;background:var(--blue-soft);color:var(--blue)}
+  .feed{list-style:none;margin:0;padding:0;max-height:560px;overflow:auto}
+  .feed li{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:10px 16px;border-bottom:1px solid #EEF1F4;font-size:13px}
+  .feed li time{color:var(--soft);font-variant-numeric:tabular-nums;font-size:12px}
+  .feed li.new{animation:flash 1s}
+  @keyframes flash{from{background:#EAF6FE}}
+  .typing{font-family:"Courier New",monospace}
+
+  @media (max-width:980px){
+    .kpis,.boxes,.two,.sup{grid-template-columns:1fr}
+    .modal .mb{grid-template-columns:1fr}
+    .urow{grid-template-columns:1fr;gap:6px}
+    .urow .acts{justify-content:flex-start}
+  }
+  @media (max-width:640px){
+    .top-in{gap:10px}
+    .seg{width:100%;justify-content:space-between}
+    .seg button{padding:8px 10px;font-size:12.5px}
+    .spacer{display:none}
+    .page-head h1{font-size:22px}
+    th:nth-child(3),td:nth-child(3){display:none}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html" aria-label="Volver a Caja Online">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.6" fill="#fff" stroke="none"/><path d="M7 6V5a2 2 0 0 1 2-2h6"/></svg></span>
+      <span class="txt"><span class="name">Caja <span>Online</span></span><span class="sub"><img src="logo-cigliutti-guerini-negro.png" alt="Grupo Cigliutti Guerini" width="600" height="102"></span></span>
+    </a>
+    <span class="demo-badge">Demo</span>
+    <div class="spacer"></div>
+    <div class="seg" role="tablist" aria-label="Vista">
+      <button data-view="admin" role="tab">Vista Admin</button>
+      <button data-view="cajero" role="tab">Vista Cajero</button>
+      <button data-view="supervision" role="tab"><span class="live-dot" aria-hidden="true"></span>Modo Supervisión (En Vivo)</button>
+    </div>
+    <select class="select" id="boxSel" aria-label="Marca y sucursal"></select>
+    <a class="back" href="index.html">← Volver</a>
+  </div>
+</header>
+
+<main>
+  <div class="notice">ℹ️ <span><b>Demo con datos ficticios.</b> Todo lo que cargues queda solo en este navegador. <a href="#" id="reset">Reiniciar demo</a></span></div>
+  <div id="app"></div>
+</main>
+
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var LS = "cajaonline_demo_v1";
+var TAB = Math.random().toString(36).slice(2);
+var bc = null; try { bc = new BroadcastChannel("cajaonline-demo"); } catch(e){}
+
+var BOXES = {
+  byd:  { id:"byd",  nombre:"Caja BYD Repuestos", marca:"BYD", sucursal:"Sucursal Pilar", cajero:"Leonardo Marra" },
+  cgl:  { id:"cgl",  nombre:"Caja Construcción",  marca:"CGL Arquitectura", sucursal:"Obra Capital", cajero:"Martín Suárez" }
+};
+
+function seed(){
+  return {
+    movs: [
+      { id:"b1", box:"byd", tipo:"ingreso", monto:300000, fecha:"15/12/2026 09:10", desc:"Entrega del directorio", comercio:"Grupo Cigliutti Guerini", comp:"Recibo interno 0142", foto:true, user:"Isabel Cigliutti", estado:"aprobado", origen:"Mail del gerente" },
+      { id:"b2", box:"byd", tipo:"egreso", monto:18450.50, fecha:"15/12/2026 11:32", desc:"Nafta camioneta de reparto", comercio:"YPF Pilar", cuit:"30-54668997-9", comp:"Ticket B 0003-00018422", foto:true, user:"Leonardo Marra" },
+      { id:"b3", box:"byd", tipo:"egreso", monto:7320, fecha:"15/12/2026 13:05", desc:"Insumos de oficina", comercio:"Librería Central", cuit:"30-71234567-1", comp:"Factura C 0001-00002219", foto:true, user:"Leonardo Marra", editado:true, ia_monto:7230 },
+      { id:"b4", box:"byd", tipo:"egreso", monto:18450.50, fecha:"16/12/2026 10:14", desc:"Nafta camioneta de reparto", comercio:"YPF Pilar", cuit:"30-54668997-9", comp:"Ticket B 0003-00018422", foto:true, user:"Leonardo Marra", dup:true, dupDe:"b2" },
+      { id:"b5", box:"byd", tipo:"egreso", monto:4500, fecha:"16/12/2026 16:40", desc:"Reintegro de viáticos", comercio:"—", comp:"—", foto:false, user:"Leonardo Marra" },
+      { id:"b6", box:"byd", tipo:"egreso", monto:12890, fecha:"17/12/2026 09:55", desc:"Artículos de limpieza", comercio:"Mayorista Norte", cuit:"30-70998877-2", comp:"Ticket A 0005-00009912", foto:true, user:"Leonardo Marra" },
+      { id:"b7", box:"byd", tipo:"ingreso", monto:150000, fecha:"17/12/2026 12:20", desc:"Entrega del directorio (carga manual)", comercio:"Grupo Cigliutti Guerini", comp:"—", foto:false, user:"Leonardo Marra", estado:"pendiente", origen:"Carga manual del cajero" },
+      { id:"c1", box:"cgl", tipo:"ingreso", monto:200000, fecha:"15/12/2026 08:40", desc:"Entrega para gastos de obra", comercio:"CGL Arquitectura", comp:"Recibo interno 0087", foto:true, user:"Guido Cigliutti", estado:"aprobado", origen:"Carga manual del dueño" },
+      { id:"c2", box:"cgl", tipo:"egreso", monto:45600, fecha:"15/12/2026 10:25", desc:"Bolsas de cemento", comercio:"Corralón San Martín", cuit:"30-70112233-4", comp:"Factura B 0002-00013390", foto:true, user:"Martín Suárez" },
+      { id:"c3", box:"cgl", tipo:"egreso", monto:21300, fecha:"16/12/2026 14:10", desc:"Flete de materiales", comercio:"Fletes del Oeste", cuit:"20-28445566-3", comp:"Factura C 0001-00000451", foto:true, user:"Martín Suárez", editado:true, ia_monto:23100 },
+      { id:"c4", box:"cgl", tipo:"egreso", monto:6849.50, fecha:"16/12/2026 17:30", desc:"Guantes y elementos de seguridad", comercio:"Seguridad Industrial SA", comp:"—", foto:false, user:"Martín Suárez" },
+      { id:"c5", box:"cgl", tipo:"egreso", monto:29800, fecha:"17/12/2026 11:05", desc:"Alquiler de andamios", comercio:"Andamios Pilar", cuit:"30-71554433-8", comp:"Factura A 0001-00007781", foto:true, user:"Martín Suárez" }
+    ],
+    cierres: [
+      { id:"k1", box:"byd", fecha:"15/12/2026 18:45", fisico:273900.00, sistema:274229.50, user:"Leonardo Marra" },
+      { id:"k2", box:"cgl", fecha:"16/12/2026 18:40", fisico:126250.50, sistema:126250.50, user:"Martín Suárez" }
+    ],
+    hist: [
+      { t:"15/12/2026 09:10", box:"byd", user:"Isabel Cigliutti", acc:"Alta", det:"Ingreso $ 300.000,00 · Entrega del directorio" },
+      { t:"15/12/2026 11:32", box:"byd", user:"Leonardo Marra", acc:"Alta", det:"Egreso $ 18.450,50 · Nafta camioneta de reparto" },
+      { t:"15/12/2026 13:07", box:"byd", user:"Leonardo Marra", acc:"Edición", det:"Insumos de oficina · monto $ 7.230,00 → $ 7.320,00 (lectura IA $ 7.230,00)", alerta:"r" },
+      { t:"15/12/2026 18:45", box:"byd", user:"Leonardo Marra", acc:"Cierre ciego", det:"Diferencia −$ 329,50 · día bloqueado" },
+      { t:"16/12/2026 10:14", box:"byd", user:"Sistema", acc:"Alerta duplicado", det:"Ticket B 0003-00018422 ya cargado el 15/12", alerta:"o" },
+      { t:"16/12/2026 14:12", box:"cgl", user:"Martín Suárez", acc:"Edición", det:"Flete de materiales · monto $ 23.100,00 → $ 21.300,00", alerta:"r" },
+      { t:"17/12/2026 12:20", box:"byd", user:"Leonardo Marra", acc:"Alta pendiente", det:"Ingreso $ 150.000,00 · espera aprobación de un gerente" }
+    ],
+    users: [
+      { id:"u1", nombre:"Guido Cigliutti", email:"guido@demo.cajaonline", rol:"Admin", box:"todas", estado:"activo", via:"Google" },
+      { id:"u2", nombre:"Isabel Cigliutti", email:"isabel@demo.cajaonline", rol:"Admin", box:"todas", estado:"activo", via:"Google" },
+      { id:"u3", nombre:"Leonardo Marra", email:"leonardo@demo.byd", rol:"Cajero", box:"byd", estado:"activo", via:"Mail de empresa" },
+      { id:"u4", nombre:"Martín Suárez", email:"martin@demo.cgl", rol:"Cajero", box:"cgl", estado:"activo", via:"Mail de empresa" }
+    ],
+    pending: [
+      { id:"p1", nombre:"Carla Gómez", email:"carla@demo.byd", rol:"Cajero", box:"byd", via:"Mail de empresa", preasignado:true },
+      { id:"p2", nombre:"Diego Ferreyra", email:"diego.f@demo.mail", rol:"Cajero", box:"cgl", via:"Google", preasignado:false },
+      { id:"p3", nombre:"Lucía Romero", email:"lucia@demo.cgl", rol:"Supervisor", box:"todas", via:"Mail de empresa", preasignado:false }
+    ],
+    preasignados: ["carla@demo.byd", "leonardo@demo.byd"]
+  };
+}
+
+var state = load();
+function load(){ try { var s = JSON.parse(localStorage.getItem(LS)); if (s && s.movs) return s; } catch(e){} return seed(); }
+function save(broadcast){ try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e){} if (broadcast !== false && bc) bc.postMessage({ kind:"data", from:TAB }); }
+
+var ui = { view: "admin", box: "all", adminTab: "cajas", detail: null, cajeroBox: null, cajeroScreen: "movs", filter: "todos" };
+var params = new URLSearchParams(location.search);
+if (["admin","cajero","supervision"].indexOf(params.get("vista")) >= 0) ui.view = params.get("vista");
+if (BOXES[params.get("caja")]) { ui.box = params.get("caja"); ui.detail = params.get("caja"); ui.cajeroBox = params.get("caja"); }
+if (params.get("tab")) ui.adminTab = params.get("tab");
+
+// ---------- helpers ----------
+function $(s, r){ return (r||document).querySelector(s); }
+function $all(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function money(n){ var neg = n < 0; var s = Math.abs(n).toLocaleString("es-AR", {minimumFractionDigits:2, maximumFractionDigits:2}); return (neg ? "−$ " : "$ ") + s; }
+function signed(m){ return (m.tipo === "ingreso" ? "+ " : "− ") + money(m.monto); }
+function now(){ var d = new Date(); return d.toLocaleDateString("es-AR") + " " + d.toLocaleTimeString("es-AR", {hour:"2-digit", minute:"2-digit"}); }
+function toast(t){ var el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(function(){ el.classList.remove("on"); }, 2600); }
+function parseMonto(v){ v = String(v||"").replace(/[^\d.,]/g, ""); if (v.indexOf(",") >= 0) v = v.replace(/\./g, "").replace(",", "."); return parseFloat(v) || 0; }
+function boxName(id){ return id === "todas" ? "Todas las cajas" : (BOXES[id] ? BOXES[id].nombre : id); }
+
+function movsOf(box){ return state.movs.filter(function(m){ return m.box === box && !m.deleted; }); }
+function balance(box){
+  var b = 0;
+  movsOf(box).forEach(function(m){ if (m.tipo === "ingreso" && m.estado === "pendiente") return; b += m.tipo === "ingreso" ? m.monto : -m.monto; });
+  return b;
+}
+function flags(m){
+  var f = [];
+  if (m.editado) f.push('<span class="chip r">Editado a mano</span>');
+  if (m.dup) f.push('<span class="chip o">Posible duplicado</span>');
+  if (!m.foto) f.push('<span class="nofoto">* sin foto de respaldo</span>');
+  if (m.estado === "pendiente") f.push('<span class="chip b">Pendiente de aprobación</span>');
+  if (m.estado === "aprobado" && m.tipo === "ingreso") f.push('<span class="chip g">Aprobado</span>');
+  if (m.deleted) f.push('<span class="chip">Eliminado</span>');
+  return '<div class="flags">' + f.join("") + "</div>";
+}
+function addHist(box, user, acc, det, alerta){ state.hist.unshift({ t: now(), box: box, user: user, acc: acc, det: det, alerta: alerta }); }
+
+// ---------- receipt preview ----------
+function receiptSVG(m){
+  if (!m.foto) return '<div class="drop" style="border-color:#F3C6C6;background:#FFF7F7;color:#C62828;font-weight:700">* sin foto de respaldo</div>';
+  var monto = (m.ia_monto != null ? m.ia_monto : m.monto);
+  return '<div class="receipt"><div class="c"><b>' + esc(m.comercio || "Comercio") + '</b><br>CUIT ' + esc(m.cuit || "—") + '<br>' + esc(m.comp || "Comprobante") + '</div><hr>' +
+    '<div>' + esc(m.fecha) + '</div><div>' + esc(m.desc) + '</div><hr><div class="tot"><span>TOTAL</span><span>' + money(monto) + '</span></div><hr><div class="c">*** COMPROBANTE FICTICIO · DEMO ***</div></div>';
+}
+
+// ---------- top bar ----------
+function renderTop(){
+  $all(".seg [data-view]").forEach(function(b){ b.classList.toggle("on", b.dataset.view === ui.view); });
+  var sel = $("#boxSel");
+  var opts = "";
+  if (ui.view === "admin") opts += '<option value="all">Todas las cajas (consolidado)</option>';
+  Object.keys(BOXES).forEach(function(k){ var b = BOXES[k]; opts += '<option value="' + k + '">' + esc(b.nombre) + " · " + esc(b.marca) + " · " + esc(b.sucursal) + "</option>"; });
+  sel.innerHTML = opts;
+  var v = ui.view === "admin" ? ui.box : (ui.view === "cajero" ? (ui.cajeroBox || "byd") : (ui.box === "all" ? "byd" : ui.box));
+  sel.value = v;
+}
+$all(".seg [data-view]").forEach(function(b){ b.addEventListener("click", function(){ ui.view = b.dataset.view; if (ui.view === "cajero" && !ui.cajeroBox) ui.cajeroBox = null; render(); }); });
+$("#boxSel").addEventListener("change", function(e){
+  var v = e.target.value;
+  if (ui.view === "admin") { ui.box = v; ui.detail = v === "all" ? null : v; if (ui.adminTab === "usuarios") ui.adminTab = "cajas"; }
+  else if (ui.view === "cajero") { ui.cajeroBox = v; ui.cajeroScreen = "movs"; sendLive({ screen: "Movimientos" }); }
+  else { ui.box = v; }
+  render();
+});
+$("#reset").addEventListener("click", function(e){ e.preventDefault(); state = seed(); save(); ui.detail = null; ui.box = "all"; render(); toast("Demo reiniciada"); });
+
+// ---------- ADMIN ----------
+function renderAdmin(){
+  var pend = state.pending.length;
+  var h = '<div class="page-head"><div><h1>Vista Admin</h1><p>Control consolidado de todas las cajas, alertas, cierres, historial y usuarios.</p></div></div>';
+  h += '<div class="tabs">' +
+    tabBtn("cajas", "Cajas y saldos") + tabBtn("cierres", "Cierres ciegos") + tabBtn("historial", "Historial inmutable") +
+    '<button data-tab="usuarios" class="' + (ui.adminTab === "usuarios" ? "on" : "") + '">Gestión de Usuarios y Roles' + (pend ? '<span class="cnt">' + pend + "</span>" : "") + "</button></div>";
+  if (ui.adminTab === "cajas") h += ui.detail ? adminDetail(ui.detail) : adminOverview();
+  else if (ui.adminTab === "cierres") h += adminCierres();
+  else if (ui.adminTab === "historial") h += adminHist();
+  else h += adminUsers();
+  return h;
+}
+function tabBtn(id, label){ return '<button data-tab="' + id + '" class="' + (ui.adminTab === id ? "on" : "") + '">' + label + "</button>"; }
+
+function adminOverview(){
+  var ids = Object.keys(BOXES);
+  var total = ids.reduce(function(a, k){ return a + balance(k); }, 0);
+  var pendTotal = state.movs.filter(function(m){ return !m.deleted && m.estado === "pendiente"; }).reduce(function(a, m){ return a + m.monto; }, 0);
+  var alertas = state.movs.filter(function(m){ return !m.deleted && (m.editado || m.dup || !m.foto); }).length;
+  var h = '<div class="grid kpis">' +
+    '<div class="card kpi total"><small>Total consolidado</small><div class="v">' + money(total) + '</div><div class="m">' + ids.length + ' cajas · ingresos pendientes no suman hasta aprobarse</div></div>' +
+    '<div class="card kpi"><small>Ingresos pendientes de aprobación</small><div class="v">' + money(pendTotal) + '</div><div class="m">Cargados a mano por cajeros</div></div>' +
+    '<div class="card kpi"><small>Movimientos con alertas</small><div class="v">' + alertas + '</div><div class="m">Editados, duplicados o sin foto</div></div></div>';
+  h += '<div class="grid boxes" style="margin-top:16px">';
+  ids.forEach(function(k){
+    var b = BOXES[k], ms = movsOf(k);
+    var ed = ms.filter(function(m){ return m.editado; }).length, du = ms.filter(function(m){ return m.dup; }).length, nf = ms.filter(function(m){ return !m.foto; }).length, pe = ms.filter(function(m){ return m.estado === "pendiente"; }).length;
+    var last = state.cierres.filter(function(c){ return c.box === k; }).slice(-1)[0];
+    var dif = last ? last.fisico - last.sistema : 0;
+    h += '<div class="card box" data-open="' + k + '"><div class="hd"><div><h3>' + esc(b.nombre) + '</h3><div class="sub">' + esc(b.marca) + " · " + esc(b.sucursal) + " · Cajero: " + esc(b.cajero) + '</div></div><span class="chip b">' + ms.length + ' movimientos</span></div>' +
+      '<div class="v">' + money(balance(k)) + '</div><div class="sub">Saldo actual</div><div class="chips">' +
+      (ed ? '<span class="chip r">' + ed + ' editado a mano</span>' : "") + (du ? '<span class="chip o">' + du + ' posible duplicado</span>' : "") + (nf ? '<span class="chip r">' + nf + ' sin foto</span>' : "") + (pe ? '<span class="chip b">' + pe + ' ingreso pendiente</span>' : "") +
+      (last ? '<span class="chip ' + (Math.abs(dif) > 0.009 ? "o" : "g") + '">Último cierre: ' + (Math.abs(dif) > 0.009 ? "diferencia " + money(dif) : "sin diferencia") + "</span>" : "") +
+      '</div><div class="small" style="margin-top:14px;color:var(--blue);font-weight:600">Ver movimientos →</div></div>';
+  });
+  return h + "</div>";
+}
+
+function adminDetail(k){
+  var b = BOXES[k];
+  var ms = state.movs.filter(function(m){ return m.box === k; }).slice().reverse();
+  var f = ui.filter;
+  if (f === "alertas") ms = ms.filter(function(m){ return m.editado || m.dup || !m.foto; });
+  if (f === "pendientes") ms = ms.filter(function(m){ return m.estado === "pendiente"; });
+  var cierres = state.cierres.filter(function(c){ return c.box === k; });
+  var h = '<div class="page-head"><div><button class="btn sm" data-back="1">← Todas las cajas</button><h1 style="margin-top:10px">' + esc(b.nombre) + '</h1><p>' + esc(b.marca) + " · " + esc(b.sucursal) + " · Saldo " + money(balance(k)) + '</p></div>' +
+    '<div class="seg"><button data-filter="todos" class="' + (f === "todos" ? "on" : "") + '">Todos</button><button data-filter="alertas" class="' + (f === "alertas" ? "on" : "") + '">Con alertas</button><button data-filter="pendientes" class="' + (f === "pendientes" ? "on" : "") + '">Pendientes</button></div></div>';
+  h += '<div class="card tablewrap"><table><thead><tr><th>Fecha</th><th>Descripción</th><th>Comprobante</th><th>Alertas</th><th class="num">Monto</th></tr></thead><tbody>';
+  ms.forEach(function(m){
+    var cls = "mv" + (m.editado ? " edited" : "") + (m.dup && !m.editado ? " dup" : "") + (m.deleted ? " deleted" : "");
+    h += '<tr class="' + cls + '" data-mov="' + m.id + '"><td class="small muted" style="white-space:nowrap">' + esc(m.fecha) + '</td><td><b>' + esc(m.desc) + '</b><div class="small muted">' + (m.tipo === "ingreso" ? "Ingreso" : "Egreso") + " · " + esc(m.user) + (m.origen ? " · " + esc(m.origen) : "") + '</div></td><td class="small muted">' + esc(m.comp) + '</td><td>' + flags(m) + '</td><td class="num ' + (m.tipo === "ingreso" ? "amt-in" : "amt-out") + '">' + signed(m) + "</td></tr>";
+  });
+  if (!ms.length) h += '<tr><td colspan="5" class="muted" style="text-align:center;padding:26px">No hay movimientos con este filtro.</td></tr>';
+  h += "</tbody></table></div>";
+  h += '<div class="grid two" style="margin-top:16px"><div class="card pad"><h3 style="font-size:16px;margin-bottom:10px">Cierres ciegos y diferencias</h3>';
+  if (!cierres.length) h += '<p class="muted small">Sin cierres registrados.</p>';
+  cierres.forEach(function(c){ var d = c.fisico - c.sistema; h += '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #EEF1F4"><span class="small">' + esc(c.fecha) + " · " + esc(c.user) + '</span><span class="small">Físico ' + money(c.fisico) + " · Sistema " + money(c.sistema) + ' · <b style="color:' + (Math.abs(d) > 0.009 ? "#C26A00" : "#1E7F4F") + '">' + (Math.abs(d) > 0.009 ? "Dif. " + money(d) : "OK") + "</b></span></div>"; });
+  h += '</div><div class="card pad"><h3 style="font-size:16px;margin-bottom:10px">Historial de esta caja</h3>' + histList(k) + "</div></div>";
+  return h;
+}
+function histList(k){
+  var hs = state.hist.filter(function(x){ return !k || x.box === k; });
+  if (!hs.length) return '<p class="muted small">Sin registros.</p>';
+  return '<div>' + hs.map(function(x){ return '<div style="display:grid;grid-template-columns:118px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid #EEF1F4"><span class="small muted">' + esc(x.t) + '</span><span class="small"><b' + (x.alerta === "r" ? ' style="color:#C62828"' : x.alerta === "o" ? ' style="color:#C26A00"' : "") + ">" + esc(x.acc) + "</b> · " + esc(x.det) + '<br><span class="muted">' + esc(x.user) + " · " + esc(boxName(x.box)) + "</span></span></div>"; }).join("") + "</div>";
+}
+function adminCierres(){
+  var h = '<div class="card tablewrap"><table><thead><tr><th>Fecha</th><th>Caja</th><th>Cajero</th><th class="num">Conteo físico</th><th class="num">Saldo sistema</th><th class="num">Diferencia</th></tr></thead><tbody>';
+  state.cierres.slice().reverse().forEach(function(c){ var d = c.fisico - c.sistema; h += "<tr><td class='small'>" + esc(c.fecha) + "</td><td>" + esc(boxName(c.box)) + "</td><td>" + esc(c.user) + "</td><td class='num'>" + money(c.fisico) + "</td><td class='num'>" + money(c.sistema) + "</td><td class='num'><b style='color:" + (Math.abs(d) > 0.009 ? "#C26A00" : "#1E7F4F") + "'>" + (Math.abs(d) > 0.009 ? money(d) : "Sin diferencia") + "</b></td></tr>"; });
+  return h + "</tbody></table></div>";
+}
+function adminHist(){ return '<div class="card pad"><p class="small muted" style="margin-top:0">Registro de solo agregado: ninguna alta, edición o anulación se puede borrar.</p>' + histList(ui.box === "all" ? null : ui.box) + "</div>"; }
+
+function adminUsers(){
+  var roles = ["Admin", "Supervisor", "Cajero"];
+  var boxes = ["todas", "byd", "cgl"];
+  function selRole(u, kind){ return '<select class="select" data-role="' + kind + ":" + u.id + '">' + roles.map(function(r){ return '<option' + (r === u.rol ? " selected" : "") + ">" + r + "</option>"; }).join("") + "</select>"; }
+  function selBox(u, kind){ return '<select class="select" data-ubox="' + kind + ":" + u.id + '">' + boxes.map(function(b){ return '<option value="' + b + '"' + (b === u.box ? " selected" : "") + ">" + esc(boxName(b)) + "</option>"; }).join("") + "</select>"; }
+  var h = '<div class="grid two"><div class="grid">';
+  h += '<div class="card"><div class="pad" style="padding-bottom:6px"><h3 style="font-size:16px">Pendientes de autorización</h3><p class="small muted" style="margin:4px 0 0">Quien se registra con Google o mail de empresa y no fue pre-asignado queda acá hasta que un Admin lo apruebe.</p></div>';
+  if (!state.pending.length) h += '<div class="pad muted small">No hay usuarios pendientes.</div>';
+  state.pending.forEach(function(u){
+    h += '<div class="urow"><div class="who"><span class="avatar">' + esc(u.nombre.split(" ").map(function(x){ return x[0]; }).join("")) + '</span><b style="display:inline">' + esc(u.nombre) + '</b><br><span style="margin-left:44px">' + esc(u.email) + " · vía " + esc(u.via) + (u.preasignado ? ' · <span class="chip g">Pre-asignado</span>' : "") + "</span></div>" +
+      "<div>" + selRole(u, "p") + "</div><div>" + selBox(u, "p") + '</div><div class="acts"><button class="btn ok sm" data-approve="' + u.id + '">Aprobar</button><button class="btn danger sm" data-reject="' + u.id + '">Rechazar</button></div></div>';
+  });
+  h += '</div><div class="card"><div class="pad" style="padding-bottom:6px"><h3 style="font-size:16px">Usuarios activos</h3></div>';
+  state.users.forEach(function(u){
+    h += '<div class="urow"><div class="who"><span class="avatar">' + esc(u.nombre.split(" ").map(function(x){ return x[0]; }).join("")) + '</span><b style="display:inline">' + esc(u.nombre) + '</b><br><span style="margin-left:44px">' + esc(u.email) + " · vía " + esc(u.via) + "</span></div>" +
+      "<div>" + selRole(u, "u") + "</div><div>" + selBox(u, "u") + '</div><div class="acts"><span class="chip g">Activo</span></div></div>';
+  });
+  h += "</div></div>";
+  // signup preview
+  h += '<div class="card pad"><h3 style="font-size:16px">Vista previa del registro</h3><p class="small muted" style="margin:4px 0 14px">Así se registra un empleado. Si su mail fue pre-asignado por un Admin entra directo; si no, queda pendiente.</p>' +
+    '<button class="btn" style="width:100%" data-signup="google">Continuar con Google</button>' +
+    '<div class="small muted" style="text-align:center;margin:10px 0">o con mail de empresa</div>' +
+    '<input class="f" id="suEmail" placeholder="nombre@empresa.com" value="carla@demo.byd"><input class="f" type="password" placeholder="Contraseña (demo, no se guarda)" style="margin-top:8px" value="demo">' +
+    '<button class="btn primary" style="width:100%;margin-top:10px" data-signup="mail">Registrarme</button>' +
+    '<div id="suResult" class="small" style="margin-top:12px"></div>' +
+    '<div class="small muted" style="margin-top:14px">Mails pre-asignados: ' + state.preasignados.map(esc).join(", ") + ". Probá también con otro mail para ver el circuito de aprobación.</div></div>";
+  return h + "</div>";
+}
+
+// ---------- CAJERO ----------
+var form = { tipo: "egreso", monto: "", desc: "", comercio: "", comp: "", foto: false, ocr: null, focus: null };
+function renderCajero(){
+  if (!ui.cajeroBox) {
+    var h = '<div class="gate card pad"><h1 style="font-size:22px">Vista Cajero</h1><p class="muted" style="margin:6px 0 8px">Elegí la marca y la sucursal para entrar a tu caja.</p><div class="pick">';
+    Object.keys(BOXES).forEach(function(k){ var b = BOXES[k]; h += '<button data-enter="' + k + '"><span><b>' + esc(b.marca) + "</b><br><span class='small muted'>" + esc(b.sucursal) + " · " + esc(b.nombre) + '</span></span><span style="color:var(--blue);font-weight:600">Entrar →</span></button>'; });
+    return h + "</div></div>";
+  }
+  var b = BOXES[ui.cajeroBox];
+  var h = '<div class="page-head"><div><h1>' + esc(b.nombre) + '</h1><p>' + esc(b.marca) + " · " + esc(b.sucursal) + " · Cajero: " + esc(b.cajero) + '</p></div><button class="btn sm" data-leave="1">Cambiar caja</button></div>';
+  h += '<div class="tabs">' + [["movs","Movimientos"],["nuevo","Cargar movimiento"],["cierre","Cierre ciego"]].map(function(t){ return '<button data-cs="' + t[0] + '" class="' + (ui.cajeroScreen === t[0] ? "on" : "") + '">' + t[1] + "</button>"; }).join("") + "</div>";
+  if (ui.cajeroScreen === "movs") h += cajeroMovs();
+  else if (ui.cajeroScreen === "nuevo") h += cajeroForm();
+  else h += cajeroCierre();
+  return h;
+}
+function cajeroMovs(){
+  var k = ui.cajeroBox;
+  var ms = state.movs.filter(function(m){ return m.box === k; }).slice().reverse();
+  var h = '<div class="card kpi" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center"><div><small>Saldo de la caja</small><div class="v">' + money(balance(k)) + '</div></div><button class="btn primary" data-cs="nuevo">+ Cargar movimiento</button></div>';
+  h += '<div class="card tablewrap"><table><thead><tr><th>Fecha</th><th>Descripción</th><th>Comprobante</th><th>Alertas</th><th class="num">Monto</th></tr></thead><tbody>';
+  ms.forEach(function(m){
+    var cls = "mv" + (m.editado ? " edited" : "") + (m.dup && !m.editado ? " dup" : "") + (m.deleted ? " deleted" : "");
+    h += '<tr class="' + cls + '" data-mov="' + m.id + '"><td class="small muted" style="white-space:nowrap">' + esc(m.fecha) + '</td><td><b>' + esc(m.desc) + '</b><div class="small muted">' + (m.tipo === "ingreso" ? "Ingreso" : "Egreso") + '</div></td><td class="small muted">' + esc(m.comp) + '</td><td>' + flags(m) + '</td><td class="num ' + (m.tipo === "ingreso" ? "amt-in" : "amt-out") + '">' + signed(m) + "</td></tr>";
+  });
+  return h + "</tbody></table></div>";
+}
+function cajeroForm(){
+  var h = '<div class="grid two"><div class="card pad"><h3 style="font-size:16px">Nuevo movimiento</h3>' +
+    '<div class="segtype" style="margin-top:12px"><button data-tipo="ingreso" class="' + (form.tipo === "ingreso" ? "on in" : "") + '">Ingreso</button><button data-tipo="egreso" class="' + (form.tipo === "egreso" ? "on out" : "") + '">Egreso</button></div>' +
+    '<label class="f">Monto ($)</label><input class="f" id="fMonto" data-field="monto" inputmode="decimal" placeholder="0,00" value="' + esc(form.monto) + '">' +
+    '<label class="f">Descripción</label><input class="f" id="fDesc" data-field="desc" placeholder="Ej.: nafta, insumos, entrega…" value="' + esc(form.desc) + '">' +
+    '<label class="f">Comercio / origen</label><input class="f" id="fCom" data-field="comercio" placeholder="Ej.: YPF Pilar" value="' + esc(form.comercio) + '">' +
+    '<label class="f">Foto del comprobante (opcional)</label><div class="drop"><input type="file" id="fFile" accept="image/*" style="display:none"><button class="btn sm" id="fPick" type="button">📷 ' + (form.foto ? "Cambiar foto" : "Subir foto o ticket de ejemplo") + '</button> <button class="btn sm" id="fSample" type="button">Usar ticket de ejemplo</button>' + (form.foto ? "" : '<div class="nofoto" style="margin-top:8px">* sin foto de respaldo</div>') + "</div>" +
+    (form.ocr ? '<div class="ocr"><div class="t">✨ Lectura automática del comprobante (simulada)</div><dl><dt>Comercio</dt><dd>' + esc(form.ocr.comercio) + "</dd><dt>CUIT</dt><dd>" + esc(form.ocr.cuit) + "</dd><dt>Comprobante</dt><dd>" + esc(form.ocr.comp) + "</dd><dt>Total</dt><dd>" + money(form.ocr.monto) + "</dd><dt>Confianza</dt><dd>" + form.ocr.conf + "%</dd></dl></div>" : "") +
+    '<button class="btn primary" id="fSave" style="width:100%;margin-top:16px">Guardar movimiento</button>' +
+    (form.tipo === "ingreso" ? '<p class="small muted" style="margin-bottom:0">Los ingresos cargados por el cajero quedan <b>pendientes de aprobación</b> de un gerente.</p>' : "") +
+    '</div><div class="card pad"><h3 style="font-size:16px;margin-bottom:12px">Vista previa del comprobante</h3>' + receiptSVG({ foto: form.foto, comercio: (form.ocr && form.ocr.comercio) || form.comercio || "Comercio", cuit: form.ocr && form.ocr.cuit, comp: form.ocr && form.ocr.comp, fecha: now(), desc: form.desc || "—", monto: parseMonto(form.monto) }) + "</div></div>";
+  return h;
+}
+function cajeroCierre(){
+  return '<div class="card pad" style="max-width:560px"><h3 style="font-size:16px">Cierre ciego del día</h3><p class="small muted">Contá el efectivo físico. No vas a ver el saldo del sistema: la diferencia se calcula al confirmar y el día queda bloqueado.</p>' +
+    '<div class="blind"><label class="f">Efectivo contado ($)</label><input class="f" id="cFisico" inputmode="decimal" placeholder="0,00"><label class="f">Observaciones</label><input class="f" id="cObs" placeholder="Opcional"><button class="btn primary" id="cSave" style="width:100%;margin-top:14px">Confirmar cierre y bloquear el día</button></div><div id="cRes" style="margin-top:12px"></div></div>';
+}
+
+// ---------- SUPERVISION ----------
+var live = { screen: "Movimientos", tipo: "egreso", monto: "", desc: "", comercio: "", foto: false, ocr: false, focus: null, x: 0.5, y: 0.3, box: "byd", cajero: "Leonardo Marra", saved: null };
+var feed = [];
+var simOn = true;
+var lastRemote = 0;
+var supRenderQueued = false;
+
+function addFeed(text, fromRemote){
+  feed.unshift({ t: new Date().toLocaleTimeString("es-AR", {hour12:false}), text: text });
+  if (feed.length > 60) feed.pop();
+  if (ui.view === "supervision") renderFeed();
+}
+function renderFeed(){
+  var el = $("#feed"); if (!el) return;
+  el.innerHTML = feed.map(function(f, i){ return '<li class="' + (i === 0 ? "new" : "") + '"><time>' + esc(f.t) + "</time><span>" + f.text + "</span></li>"; }).join("") || '<li><time></time><span class="muted">Esperando actividad…</span></li>';
+}
+
+function mirrorHTML(){
+  var b = BOXES[live.box] || BOXES.byd;
+  var fld = function(name, label, val, ph){ return '<label class="f">' + label + '</label><div class="mfield' + (live.focus === name ? " focus" : "") + '" data-mf="' + name + '">' + (val ? '<span class="' + (live.focus === name ? "typing" : "") + '">' + esc(val) + "</span>" : '<span class="ph">' + ph + "</span>") + "</div>"; };
+  var body = "";
+  if (live.screen === "Cargar movimiento") {
+    body = '<div class="segtype"><button class="' + (live.tipo === "ingreso" ? "on in" : "") + '">Ingreso</button><button class="' + (live.tipo === "egreso" ? "on out" : "") + '">Egreso</button></div>' +
+      fld("monto", "Monto ($)", live.monto, "0,00") + fld("desc", "Descripción", live.desc, "Ej.: nafta, insumos, entrega…") + fld("comercio", "Comercio / origen", live.comercio, "Ej.: YPF Pilar") +
+      '<label class="f">Foto del comprobante</label><div class="drop" data-mf="foto">' + (live.foto ? "📎 comprobante_demo.jpg adjuntado" : '📷 Subir foto <div class="nofoto" style="margin-top:6px">* sin foto de respaldo</div>') + "</div>" +
+      (live.ocr ? '<div class="ocr"><div class="t">✨ Lectura automática del comprobante</div><dl><dt>Comercio</dt><dd>' + esc(live.comercio || "YPF Pilar") + "</dd><dt>Comprobante</dt><dd>Ticket B 0003-00021190</dd><dt>Total</dt><dd>$ " + esc(live.monto || "0,00") + "</dd><dt>Confianza</dt><dd>96%</dd></dl></div>" : "") +
+      '<button class="btn primary" data-mf="guardar" style="width:100%;margin-top:16px">Guardar movimiento</button>';
+  } else if (live.screen === "Cierre ciego") {
+    body = '<div class="blind"><b>Cierre ciego del día</b><p class="small" style="color:#9FB0C6">El cajero cuenta el efectivo sin ver el saldo del sistema.</p><label class="f">Efectivo contado ($)</label><div class="mfield' + (live.focus === "fisico" ? " focus" : "") + '" style="background:#121B2C;border-color:#25324A;color:#fff">' + (live.fisico ? esc(live.fisico) : '<span class="ph">0,00</span>') + "</div></div>";
+  } else {
+    var ms = state.movs.filter(function(m){ return m.box === live.box && !m.deleted; }).slice(-5).reverse();
+    body = '<div class="card kpi" style="margin-bottom:12px"><small>Saldo de la caja</small><div class="v">' + money(balance(live.box)) + "</div></div>" +
+      ms.map(function(m){ return '<div style="display:flex;justify-content:space-between;gap:8px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 12px;margin-bottom:8px;font-size:13px"><span>' + esc(m.desc) + (m.dup ? ' <span class="chip o">Duplicado</span>' : "") + (m.editado ? ' <span class="chip r">Editado</span>' : "") + (!m.foto ? ' <span class="nofoto">* sin foto</span>' : "") + '</span><b>' + signed(m) + "</b></div>"; }).join("");
+  }
+  return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap"><div><b style="font-family:Montserrat,sans-serif">' + esc(b.nombre) + '</b><div class="small muted">' + esc(b.marca) + " · " + esc(b.sucursal) + " · " + esc(b.cajero) + '</div></div><span class="screenpill">Pantalla: ' + esc(live.screen) + "</span></div>" +
+    '<div class="card pad" style="max-width:520px">' + body + "</div>" +
+    (live.saved ? '<div class="chip g" style="display:inline-block;margin-top:12px">✓ ' + esc(live.saved) + "</div>" : "");
+}
+
+function renderSupervision(){
+  var remote = Date.now() - lastRemote < 15000;
+  var src = remote ? '<span class="src real">● En vivo desde otra pestaña (Vista Cajero)</span>' : (simOn ? '<span class="src sim">▶ Simulación en vivo activa</span>' : '<span class="src idle">En espera de actividad del cajero</span>');
+  return '<div class="page-head"><div><h1>Modo Supervisión · En vivo</h1><p>Mirá la pantalla del cajero en tiempo real: cursor, lo que escribe campo por campo y cada acción.</p></div></div>' +
+    '<div class="supbar"><button class="toggle' + (simOn ? " on" : "") + '" id="simToggle"><span class="switch"></span>Simulación en vivo</button>' + src +
+    '<span class="small muted">Para ver la conexión real: abrí <a href="demo.html?vista=cajero&caja=byd" target="_blank" style="color:var(--blue);font-weight:600">Vista Cajero en otra pestaña</a> y mové el mouse o escribí.</span></div>' +
+    '<div class="grid sup"><div class="mirror"><div class="chrome"><i></i><i></i><i></i><span class="url">cajaonline.com · Vista Cajero · ' + esc((BOXES[live.box] || BOXES.byd).cajero) + "</span></div>" +
+    '<div class="stage" id="stage">' + mirrorHTML() + '<div class="cursor" id="cursor"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 2l16 9-7 1.5L9.5 19z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="tag">' + esc((BOXES[live.box] || BOXES.byd).cajero.split(" ")[0]) + " · Cajero</span></div></div></div>" +
+    '<div class="grid"><div class="card"><div class="pad" style="padding-bottom:8px"><h3 style="font-size:16px">Actividad en vivo</h3></div><ul class="feed" id="feed"></ul></div>' +
+    '<div class="card pad"><h3 style="font-size:15px;margin-bottom:6px">Lo que está escribiendo</h3><div class="small"><div><span class="muted">Tipo:</span> <b>' + (live.tipo === "ingreso" ? "Ingreso" : "Egreso") + '</b></div><div><span class="muted">Monto:</span> <b class="typing">' + (esc(live.monto) || "—") + '</b></div><div><span class="muted">Descripción:</span> <b class="typing">' + (esc(live.desc) || "—") + '</b></div><div><span class="muted">Comercio:</span> <b class="typing">' + (esc(live.comercio) || "—") + '</b></div><div><span class="muted">Comprobante:</span> <b>' + (live.foto ? "Foto adjunta" : '<span class="nofoto">* sin foto</span>') + "</b></div></div></div></div></div>";
+}
+function updateMirror(){
+  if (ui.view !== "supervision") return;
+  var st = $("#stage"); if (!st) { render(); return; }
+  var cur = $("#cursor");
+  st.innerHTML = mirrorHTML();
+  st.appendChild(cur);
+  positionCursor();
+  // refresh side panel
+  var side = $(".sup > .grid");
+  if (side) {
+    var cards = side.querySelectorAll(".card");
+    if (cards[1]) cards[1].innerHTML = '<div class="pad"><h3 style="font-size:15px;margin-bottom:6px">Lo que está escribiendo</h3><div class="small"><div><span class="muted">Tipo:</span> <b>' + (live.tipo === "ingreso" ? "Ingreso" : "Egreso") + '</b></div><div><span class="muted">Monto:</span> <b class="typing">' + (esc(live.monto) || "—") + '</b></div><div><span class="muted">Descripción:</span> <b class="typing">' + (esc(live.desc) || "—") + '</b></div><div><span class="muted">Comercio:</span> <b class="typing">' + (esc(live.comercio) || "—") + '</b></div><div><span class="muted">Comprobante:</span> <b>' + (live.foto ? "Foto adjunta" : '<span class="nofoto">* sin foto</span>') + "</b></div></div></div>";
+  }
+  var pill = $(".supbar .src");
+  if (pill) { var remote = Date.now() - lastRemote < 15000; pill.className = "src " + (remote ? "real" : simOn ? "sim" : "idle"); pill.textContent = remote ? "● En vivo desde otra pestaña (Vista Cajero)" : simOn ? "▶ Simulación en vivo activa" : "En espera de actividad del cajero"; }
+}
+function positionCursor(){
+  var st = $("#stage"), cur = $("#cursor"); if (!st || !cur) return;
+  cur.style.transform = "translate(" + (live.x * st.clientWidth) + "px," + (live.y * st.clientHeight) + "px)";
+}
+
+// Simulation
+var simTimers = [];
+function clearSim(){ simTimers.forEach(clearTimeout); simTimers = []; }
+function after(ms, fn){ simTimers.push(setTimeout(fn, ms)); }
+function targetOf(sel){
+  var st = $("#stage"); if (!st) return null;
+  var el = st.querySelector(sel); if (!el) return null;
+  var a = el.getBoundingClientRect(), s = st.getBoundingClientRect();
+  return { x: (a.left - s.left + Math.min(a.width * 0.35, 140)) / s.width, y: (a.top - s.top + a.height / 2) / s.height };
+}
+function moveTo(sel, cb){
+  var t = targetOf(sel); if (t) { live.x = t.x; live.y = t.y; positionCursor(); }
+  after(650, function(){ var st = $("#stage"), c = $("#cursor"); if (st && c && t) { var r = document.createElement("div"); r.className = "ripple"; r.style.left = (t.x * st.clientWidth + 4) + "px"; r.style.top = (t.y * st.clientHeight + 4) + "px"; st.appendChild(r); setTimeout(function(){ r.remove(); }, 650); } if (cb) cb(); });
+}
+function typeInto(field, text, done){
+  live.focus = field; live[field] = ""; updateMirror();
+  var i = 0;
+  (function next(){
+    if (!simRunning()) return;
+    if (i < text.length) { live[field] += text[i++]; updateMirror(); after(70 + Math.random() * 90, next); }
+    else { addFeed("Escribió <b>" + ({monto:"Monto", desc:"Descripción", comercio:"Comercio"}[field] || field) + "</b>: <span class='typing'>" + esc(text) + "</span>"); after(500, done); }
+  })();
+}
+function simRunning(){ return simOn && ui.view === "supervision" && Date.now() - lastRemote > 15000; }
+var simCount = 0;
+function runSim(){
+  clearSim();
+  if (!simRunning()) return;
+  var samples = [
+    { box:"byd", tipo:"egreso", monto:"9.840,00", desc:"Nafta camioneta de reparto", comercio:"YPF Pilar", foto:true },
+    { box:"byd", tipo:"egreso", monto:"3.250,00", desc:"Reintegro de viáticos", comercio:"", foto:false },
+    { box:"cgl", tipo:"egreso", monto:"18.600,00", desc:"Arena y cal", comercio:"Corralón San Martín", foto:true },
+    { box:"byd", tipo:"ingreso", monto:"120.000,00", desc:"Entrega del directorio", comercio:"Grupo Cigliutti Guerini", foto:true }
+  ];
+  var s = samples[simCount % samples.length]; simCount++;
+  if (ui.box !== "all" && BOXES[ui.box]) s = Object.assign({}, s, { box: ui.box });
+  live = { screen:"Movimientos", tipo:s.tipo, monto:"", desc:"", comercio:"", foto:false, ocr:false, focus:null, x:0.5, y:0.35, box:s.box, fisico:"", saved:null };
+  updateMirror();
+  addFeed("El cajero está en <b>Movimientos</b> de " + esc(BOXES[s.box].nombre));
+  after(1600, function(){ if (!simRunning()) return; moveTo('[data-mf]', function(){}); });
+  after(2600, function(){
+    if (!simRunning()) return;
+    live.screen = "Cargar movimiento"; updateMirror(); addFeed("Abrió <b>Cargar movimiento</b>");
+    after(800, function(){
+      if (!simRunning()) return;
+      moveTo(".segtype", function(){ addFeed("Eligió tipo <b>" + (s.tipo === "ingreso" ? "Ingreso" : "Egreso") + "</b>");
+        after(300, function(){ moveTo('[data-mf="monto"]', function(){ typeInto("monto", s.monto, function(){
+          moveTo('[data-mf="desc"]', function(){ typeInto("desc", s.desc, function(){
+            var nextCom = function(){
+              if (s.foto) {
+                moveTo('[data-mf="foto"]', function(){ live.foto = true; live.focus = null; updateMirror(); addFeed("Adjuntó <b>foto del comprobante</b>");
+                  after(900, function(){ live.ocr = true; updateMirror(); addFeed("✨ Lectura automática: total $ " + esc(s.monto) + " · confianza 96%");
+                    after(1200, saveStep); }); });
+              } else { live.focus = null; updateMirror(); addFeed('<span class="nofoto">* sin foto de respaldo</span> · el movimiento quedará marcado'); after(900, saveStep); }
+            };
+            if (s.comercio) moveTo('[data-mf="comercio"]', function(){ typeInto("comercio", s.comercio, nextCom); }); else nextCom();
+          }); });
+        }); }); });
+      });
+    });
+  });
+  function saveStep(){
+    if (!simRunning()) return;
+    moveTo('[data-mf="guardar"]', function(){
+      live.focus = null;
+      live.saved = s.tipo === "ingreso" ? "Ingreso enviado · pendiente de aprobación" : "Movimiento guardado";
+      updateMirror(); addFeed("<b>Guardó</b> " + (s.tipo === "ingreso" ? "ingreso" : "egreso") + " de $ " + esc(s.monto) + " · " + esc(s.desc) + (s.tipo === "ingreso" ? " · queda pendiente de aprobación" : ""));
+      after(3200, function(){ if (simRunning()) runSim(); });
+    });
+  }
+}
+
+// BroadcastChannel: cajero -> supervision
+function sendLive(patch){
+  if (!bc || ui.view !== "cajero") return;
+  Object.assign(live, patch || {});
+  bc.postMessage({ kind:"live", from:TAB, live: liveSnapshot(), box: ui.cajeroBox });
+}
+function liveSnapshot(){
+  var scr = { movs:"Movimientos", nuevo:"Cargar movimiento", cierre:"Cierre ciego" }[ui.cajeroScreen] || "Movimientos";
+  return { screen: ui.cajeroBox ? scr : "Elegir caja", tipo: form.tipo, monto: form.monto, desc: form.desc, comercio: form.comercio, foto: form.foto, ocr: !!form.ocr, focus: form.focus, box: ui.cajeroBox || "byd", saved: null };
+}
+var lastCursorSent = 0;
+document.addEventListener("mousemove", function(e){
+  if (!bc || ui.view !== "cajero") return;
+  var t = Date.now(); if (t - lastCursorSent < 40) return; lastCursorSent = t;
+  var m = $("main"); var r = m.getBoundingClientRect();
+  var x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+  var y = Math.max(0, Math.min(1, (e.clientY - m.top) / Math.max(r.height, 400)));
+  bc.postMessage({ kind:"cursor", from:TAB, x:x, y:y });
+});
+document.addEventListener("click", function(e){
+  if (!bc || ui.view !== "cajero") return;
+  var b = e.target.closest("button");
+  bc.postMessage({ kind:"click", from:TAB });
+  if (b) bc.postMessage({ kind:"feed", from:TAB, text: "Clic en <b>" + esc(b.textContent.trim().slice(0, 40)) + "</b>" });
+}, true);
+
+if (bc) bc.onmessage = function(ev){
+  var d = ev.data || {}; if (d.from === TAB) return;
+  if (d.kind === "data") { state = load(); if (ui.view !== "cajero" || true) render(); return; }
+  if (d.kind === "hello" && ui.view === "cajero") { sendLive(); return; }
+  if (ui.view !== "supervision") return;
+  if (d.kind === "cursor") { lastRemote = Date.now(); clearSim(); live.x = d.x; live.y = d.y; positionCursor(); updateSrcOnly(); }
+  else if (d.kind === "click") { lastRemote = Date.now(); var st = $("#stage"); if (st) { var r = document.createElement("div"); r.className = "ripple"; r.style.left = (live.x * st.clientWidth + 4) + "px"; r.style.top = (live.y * st.clientHeight + 4) + "px"; st.appendChild(r); setTimeout(function(){ r.remove(); }, 650); } }
+  else if (d.kind === "live") { var wasRemote = Date.now() - lastRemote < 15000; lastRemote = Date.now(); clearSim(); var keep = { x: live.x, y: live.y }; live = Object.assign({}, live, d.live, keep); updateMirror(); if (!wasRemote) addFeed("Conectado a la <b>Vista Cajero</b> de otra pestaña"); }
+  else if (d.kind === "feed") { lastRemote = Date.now(); addFeed(d.text); }
+};
+function updateSrcOnly(){ var pill = $(".supbar .src"); if (pill && Date.now() - lastRemote < 15000 && !pill.classList.contains("real")) { pill.className = "src real"; pill.textContent = "● En vivo desde otra pestaña (Vista Cajero)"; } }
+setInterval(function(){ if (ui.view === "supervision" && lastRemote && Date.now() - lastRemote > 15000) { lastRemote = 0; updateMirror(); if (simOn) runSim(); } }, 3000);
+
+// ---------- render & events ----------
+function render(){
+  renderTop();
+  var app = $("#app");
+  if (ui.view === "admin") app.innerHTML = renderAdmin();
+  else if (ui.view === "cajero") app.innerHTML = renderCajero();
+  else app.innerHTML = renderSupervision();
+  bind();
+  if (ui.view === "supervision") { renderFeed(); positionCursor(); clearSim(); if (bc) bc.postMessage({ kind:"hello", from:TAB }); if (simOn) runSim(); }
+  else clearSim();
+  if (ui.view === "cajero") sendLive();
+}
+
+function openMov(id){
+  var m = state.movs.filter(function(x){ return x.id === id; })[0]; if (!m) return;
+  var hs = state.hist.filter(function(h){ return h.det.indexOf(m.desc) >= 0; });
+  var isAdmin = ui.view === "admin";
+  var h = '<div class="mh"><h3 style="font-size:17px">' + esc(m.desc) + '</h3><button class="x" data-close="1">✕</button></div><div class="mb"><div>' + receiptSVG(m) + '</div><div>' +
+    '<div style="font-family:Montserrat,sans-serif;font-weight:700;font-size:26px" class="' + (m.tipo === "ingreso" ? "amt-in" : "") + '">' + signed(m) + "</div>" +
+    '<div style="margin:8px 0 12px">' + flags(m) + "</div>" +
+    '<dl class="small" style="display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0"><dt class="muted">Caja</dt><dd style="margin:0">' + esc(boxName(m.box)) + "</dd><dt class='muted'>Fecha</dt><dd style='margin:0'>" + esc(m.fecha) + "</dd><dt class='muted'>Cargado por</dt><dd style='margin:0'>" + esc(m.user) + "</dd><dt class='muted'>Comercio</dt><dd style='margin:0'>" + esc(m.comercio || "—") + "</dd><dt class='muted'>Comprobante</dt><dd style='margin:0'>" + esc(m.comp || "—") + "</dd>" +
+    (m.ia_monto != null ? "<dt class='muted'>Lectura IA</dt><dd style='margin:0;color:#C62828'><b>" + money(m.ia_monto) + "</b> → valor cargado " + money(m.monto) + "</dd>" : "") +
+    (m.dup ? "<dt class='muted'>Duplicado de</dt><dd style='margin:0;color:#C26A00'>Movimiento del 15/12/2026 11:32 · mismo número de ticket</dd>" : "") + "</dl>";
+  if (isAdmin && m.estado === "pendiente" && !m.deleted) h += '<div style="margin-top:14px;display:flex;gap:8px"><button class="btn ok sm" data-aping="' + m.id + '">Aprobar ingreso</button><button class="btn danger sm" data-rejing="' + m.id + '">Rechazar</button></div>';
+  if (isAdmin && m.dup && !m.deleted) h += '<div style="margin-top:14px"><button class="btn danger sm" data-deldup="' + m.id + '">Eliminar duplicado (queda registrado)</button></div>';
+  h += '<h4 style="font-size:14px;margin:18px 0 6px">Historial</h4>' + (hs.length ? hs.map(function(x){ return '<div class="small" style="padding:5px 0;border-bottom:1px solid #EEF1F4"><span class="muted">' + esc(x.t) + "</span> · <b>" + esc(x.acc) + "</b> · " + esc(x.det) + "</div>"; }).join("") : '<div class="small muted">Alta registrada el ' + esc(m.fecha) + " por " + esc(m.user) + ".</div>");
+  h += "</div></div>";
+  $("#modal").innerHTML = h; $("#overlay").classList.add("on");
+}
+$("#overlay").addEventListener("click", function(e){ if (e.target === $("#overlay") || e.target.closest("[data-close]")) $("#overlay").classList.remove("on"); });
+
+function bind(){
+  $all("[data-tab]").forEach(function(b){ b.onclick = function(){ ui.adminTab = b.dataset.tab; render(); }; });
+  $all("[data-open]").forEach(function(b){ b.onclick = function(){ ui.detail = b.dataset.open; ui.box = b.dataset.open; ui.filter = "todos"; render(); }; });
+  $all("[data-back]").forEach(function(b){ b.onclick = function(){ ui.detail = null; ui.box = "all"; render(); }; });
+  $all("[data-filter]").forEach(function(b){ b.onclick = function(){ ui.filter = b.dataset.filter; render(); }; });
+  $all("[data-mov]").forEach(function(r){ r.onclick = function(){ openMov(r.dataset.mov); }; });
+
+  // users
+  $all("[data-approve]").forEach(function(b){ b.onclick = function(){ var i = state.pending.findIndex(function(u){ return u.id === b.dataset.approve; }); var u = state.pending.splice(i, 1)[0]; u.estado = "activo"; state.users.push(u); addHist(u.box === "todas" ? "byd" : u.box, "Guido Cigliutti", "Usuario aprobado", u.nombre + " · " + u.rol + " · " + boxName(u.box)); save(); render(); toast(u.nombre + " aprobado"); }; });
+  $all("[data-reject]").forEach(function(b){ b.onclick = function(){ var i = state.pending.findIndex(function(u){ return u.id === b.dataset.reject; }); var u = state.pending.splice(i, 1)[0]; addHist("byd", "Guido Cigliutti", "Usuario rechazado", u.nombre + " · " + u.email); save(); render(); toast(u.nombre + " rechazado"); }; });
+  $all("[data-role]").forEach(function(s){ s.onchange = function(){ var p = s.dataset.role.split(":"); var list = p[0] === "p" ? state.pending : state.users; var u = list.filter(function(x){ return x.id === p[1]; })[0]; var old = u.rol; u.rol = s.value; addHist("byd", "Guido Cigliutti", "Cambio de rol", u.nombre + " · " + old + " → " + u.rol); save(); toast("Rol actualizado"); }; });
+  $all("[data-ubox]").forEach(function(s){ s.onchange = function(){ var p = s.dataset.ubox.split(":"); var list = p[0] === "p" ? state.pending : state.users; var u = list.filter(function(x){ return x.id === p[1]; })[0]; var old = u.box; u.box = s.value; addHist("byd", "Guido Cigliutti", "Cambio de caja", u.nombre + " · " + boxName(old) + " → " + boxName(u.box)); save(); toast("Caja actualizada"); }; });
+  $all("[data-signup]").forEach(function(b){ b.onclick = function(){
+    var email = b.dataset.signup === "google" ? "nuevo.google@demo.mail" : ($("#suEmail").value || "").trim().toLowerCase();
+    var res = $("#suResult");
+    if (state.preasignados.indexOf(email) >= 0) {
+      var p = state.pending.filter(function(u){ return u.email === email; })[0];
+      if (p) { state.pending.splice(state.pending.indexOf(p), 1); p.estado = "activo"; state.users.push(p); }
+      addHist("byd", email, "Registro", "Ingresó directo: mail pre-asignado por Admin");
+      res.innerHTML = '<span class="chip g">✓ ' + esc(email) + " está pre-asignado: entra directo a su caja.</span>";
+    } else {
+      if (!state.pending.some(function(u){ return u.email === email; })) state.pending.push({ id: "p" + Date.now(), nombre: email.split("@")[0], email: email, rol: "Cajero", box: "byd", via: b.dataset.signup === "google" ? "Google" : "Mail de empresa", preasignado: false });
+      addHist("byd", email, "Registro", "Queda pendiente de autorización");
+      res.innerHTML = '<span class="chip o">' + esc(email) + " no está pre-asignado: queda en “Pendientes de autorización”.</span>";
+    }
+    save(); var msg = res.innerHTML; render(); var r2 = $("#suResult"); if (r2) r2.innerHTML = msg; var em = $("#suEmail"); if (em && b.dataset.signup !== "google") em.value = email;
+  }; });
+
+  // movement modal actions
+  $all("[data-aping]").forEach(function(b){ b.onclick = function(){ var m = state.movs.filter(function(x){ return x.id === b.dataset.aping; })[0]; m.estado = "aprobado"; addHist(m.box, "Guido Cigliutti", "Ingreso aprobado", m.desc + " · " + money(m.monto)); save(); $("#overlay").classList.remove("on"); render(); toast("Ingreso aprobado y sumado al saldo"); }; });
+  $all("[data-rejing]").forEach(function(b){ b.onclick = function(){ var m = state.movs.filter(function(x){ return x.id === b.dataset.rejing; })[0]; m.deleted = true; m.estado = "rechazado"; addHist(m.box, "Guido Cigliutti", "Ingreso rechazado", m.desc + " · " + money(m.monto)); save(); $("#overlay").classList.remove("on"); render(); toast("Ingreso rechazado (queda en el historial)"); }; });
+  $all("[data-deldup]").forEach(function(b){ b.onclick = function(){ var m = state.movs.filter(function(x){ return x.id === b.dataset.deldup; })[0]; m.deleted = true; addHist(m.box, "Guido Cigliutti", "Eliminación", "Duplicado eliminado · " + m.desc + " · " + money(m.monto), "o"); save(); $("#overlay").classList.remove("on"); render(); toast("Duplicado eliminado · registrado en el historial"); }; });
+
+  // cajero
+  $all("[data-enter]").forEach(function(b){ b.onclick = function(){ ui.cajeroBox = b.dataset.enter; ui.cajeroScreen = "movs"; sendLive(); if (bc) bc.postMessage({ kind:"feed", from:TAB, text:"Entró a <b>" + esc(BOXES[ui.cajeroBox].nombre) + "</b>" }); render(); }; });
+  $all("[data-leave]").forEach(function(b){ b.onclick = function(){ ui.cajeroBox = null; render(); }; });
+  $all("[data-cs]").forEach(function(b){ b.onclick = function(){ ui.cajeroScreen = b.dataset.cs; render(); if (bc) bc.postMessage({ kind:"feed", from:TAB, text:"Abrió <b>" + esc({ movs:"Movimientos", nuevo:"Cargar movimiento", cierre:"Cierre ciego" }[ui.cajeroScreen]) + "</b>" }); }; });
+  $all("[data-tipo]").forEach(function(b){ b.onclick = function(){ form.tipo = b.dataset.tipo; render(); if (bc) bc.postMessage({ kind:"feed", from:TAB, text:"Eligió tipo <b>" + (form.tipo === "ingreso" ? "Ingreso" : "Egreso") + "</b>" }); }; });
+  $all("[data-field]").forEach(function(inp){
+    inp.oninput = function(){ form[inp.dataset.field] = inp.value; sendLive(); };
+    inp.onfocus = function(){ form.focus = inp.dataset.field; sendLive(); };
+    inp.onblur = function(){ form.focus = null; sendLive(); if (inp.value && bc) bc.postMessage({ kind:"feed", from:TAB, text:"Completó <b>" + ({monto:"Monto", desc:"Descripción", comercio:"Comercio"}[inp.dataset.field]) + "</b>: <span class='typing'>" + esc(inp.value) + "</span>" }); };
+  });
+  var pick = $("#fPick"), file = $("#fFile"), sample = $("#fSample");
+  function attach(name){
+    form.foto = true;
+    form.ocr = { comercio: form.comercio || (ui.cajeroBox === "cgl" ? "Corralón San Martín" : "YPF Pilar"), cuit: "30-54668997-9", comp: "Ticket B 0003-00021190", monto: parseMonto(form.monto) || 9840, conf: 96 };
+    if (!form.monto) form.monto = "9.840,00";
+    if (!form.comercio) form.comercio = form.ocr.comercio;
+    render();
+    if (bc) { bc.postMessage({ kind:"feed", from:TAB, text:"Adjuntó <b>" + esc(name || "foto del comprobante") + "</b>" }); bc.postMessage({ kind:"feed", from:TAB, text:"✨ Lectura automática del comprobante · confianza 96%" }); }
+  }
+  if (pick) pick.onclick = function(){ file.click(); };
+  if (file) file.onchange = function(){ if (file.files && file.files[0]) attach(file.files[0].name); };
+  if (sample) sample.onclick = function(){ attach("ticket_ejemplo.jpg"); };
+  var fsave = $("#fSave");
+  if (fsave) fsave.onclick = function(){
+    var monto = parseMonto(form.monto);
+    if (!monto || !form.desc) { toast("Completá monto y descripción"); return; }
+    var k = ui.cajeroBox;
+    var dup = state.movs.some(function(m){ return m.box === k && !m.deleted && m.tipo === form.tipo && Math.abs(m.monto - monto) < 0.01 && m.desc.toLowerCase() === form.desc.toLowerCase(); });
+    var m = { id: "n" + Date.now(), box: k, tipo: form.tipo, monto: monto, fecha: now(), desc: form.desc, comercio: form.comercio || "—", cuit: form.ocr && form.ocr.cuit, comp: form.ocr ? form.ocr.comp : "—", foto: form.foto, user: BOXES[k].cajero, dup: dup };
+    if (form.tipo === "ingreso") { m.estado = "pendiente"; m.origen = "Carga manual del cajero"; }
+    state.movs.push(m);
+    addHist(k, m.user, form.tipo === "ingreso" ? "Alta pendiente" : "Alta", (form.tipo === "ingreso" ? "Ingreso " : "Egreso ") + money(monto) + " · " + m.desc + (m.foto ? "" : " · sin foto"), dup ? "o" : null);
+    if (dup) addHist(k, "Sistema", "Alerta duplicado", "Posible duplicado: " + m.desc + " · " + money(monto), "o");
+    save();
+    if (bc) bc.postMessage({ kind:"feed", from:TAB, text:"<b>Guardó</b> " + (form.tipo === "ingreso" ? "ingreso" : "egreso") + " de " + money(monto) + " · " + esc(m.desc) + (dup ? " · <span style='color:#C26A00'>posible duplicado</span>" : "") });
+    form = { tipo: "egreso", monto: "", desc: "", comercio: "", comp: "", foto: false, ocr: null, focus: null };
+    ui.cajeroScreen = "movs"; render();
+    toast(m.tipo === "ingreso" ? "Ingreso cargado · pendiente de aprobación" : (dup ? "Guardado · posible duplicado marcado en naranja" : "Movimiento guardado"));
+  };
+  var csave = $("#cSave");
+  if (csave) csave.onclick = function(){
+    var fis = parseMonto($("#cFisico").value); var k = ui.cajeroBox; var sis = balance(k);
+    state.cierres.push({ id: "k" + Date.now(), box: k, fecha: now(), fisico: fis, sistema: sis, user: BOXES[k].cajero });
+    var d = fis - sis;
+    addHist(k, BOXES[k].cajero, "Cierre ciego", "Físico " + money(fis) + " · diferencia " + money(d) + " · día bloqueado", Math.abs(d) > 0.009 ? "o" : null);
+    save();
+    $("#cRes").innerHTML = '<div class="card pad"><b>Cierre registrado y día bloqueado.</b><div class="small" style="margin-top:6px">Saldo del sistema: ' + money(sis) + ' · Diferencia: <b style="color:' + (Math.abs(d) > 0.009 ? "#C26A00" : "#1E7F4F") + '">' + money(d) + "</b></div><div class='small muted'>El saldo del sistema se revela recién después de confirmar.</div></div>";
+    if (bc) bc.postMessage({ kind:"feed", from:TAB, text:"<b>Cierre ciego</b> confirmado · día bloqueado" });
+  };
+
+  var st = $("#simToggle");
+  if (st) st.onclick = function(){ simOn = !simOn; st.classList.toggle("on", simOn); if (simOn) runSim(); else { clearSim(); updateMirror(); } };
+}
+
+render();
+})();
+</script>
+</body>
+</html>
